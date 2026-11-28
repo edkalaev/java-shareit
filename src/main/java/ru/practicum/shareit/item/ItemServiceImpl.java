@@ -18,6 +18,8 @@ import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.dto.ItemWithBookingsDto;
 import ru.practicum.shareit.item.model.Comment;
 import ru.practicum.shareit.item.model.Item;
+import ru.practicum.shareit.request.ItemRequest;
+import ru.practicum.shareit.request.ItemRequestRepository;
 import ru.practicum.shareit.user.User;
 import ru.practicum.shareit.user.UserRepository;
 import ru.practicum.shareit.validation.OnUpdate;
@@ -39,6 +41,7 @@ public class ItemServiceImpl implements ItemService {
     private final ItemRepository itemRepository;
     private final BookingRepository bookingRepository;
     private final CommentRepository commentRepository;
+    private final ItemRequestRepository requestRepository;
     private final Validator validator;
     private final Clock clock;
 
@@ -48,8 +51,12 @@ public class ItemServiceImpl implements ItemService {
         User owner = userRepository.findForUpdate(ownerId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
         validate(dto);
-        Item item = ItemMapper.toModel(dto, owner);
-        item.setId(null);
+        ItemRequest request = null;
+        if (dto.getRequestId() != null) {
+            request = requestRepository.findById(dto.getRequestId())
+                    .orElseThrow(() -> new NotFoundException("Item request not found"));
+        }
+        Item item = ItemMapper.toModel(dto, owner, request);
         return ItemMapper.toDto(itemRepository.save(item));
     }
 

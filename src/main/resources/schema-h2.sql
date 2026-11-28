@@ -1,0 +1,2 @@
+ALTER TABLE items ADD CONSTRAINT IF NOT EXISTS fk_items_request
+    FOREIGN KEY (request_id) REFERENCES requests(id) ON DELETE SET NULL;
