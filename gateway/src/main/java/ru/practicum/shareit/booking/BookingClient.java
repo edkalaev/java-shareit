@@ -26,11 +26,13 @@ public class BookingClient extends BaseClient {
         return get("/bookings/" + bookingId, userId);
     }
 
-    public ResponseEntity<Object> getAllByBooker(long bookerId, String state) {
-        return get("/bookings?state={state}", bookerId, Map.of("state", state));
+    public ResponseEntity<Object> getAllByBooker(long bookerId, String state, int from, int size) {
+        return get("/bookings?state={state}&from={from}&size={size}", bookerId,
+                Map.of("state", state, "from", from, "size", size));
     }
 
-    public ResponseEntity<Object> getAllByOwner(long ownerId, String state) {
-        return get("/bookings/owner?state={state}", ownerId, Map.of("state", state));
+    public ResponseEntity<Object> getAllByOwner(long ownerId, String state, int from, int size) {
+        return get("/bookings/owner?state={state}&from={from}&size={size}", ownerId,
+                Map.of("state", state, "from", from, "size", size));
     }
 }

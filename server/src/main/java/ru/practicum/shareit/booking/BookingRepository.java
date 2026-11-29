@@ -25,8 +25,9 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
                 or (:state = 'WAITING' and b.status = ru.practicum.shareit.booking.BookingStatus.WAITING)
                 or (:state = 'REJECTED' and b.status = ru.practicum.shareit.booking.BookingStatus.REJECTED))
             order by b.start desc, b.id desc
+            offset :offset rows fetch first :size rows only
             """)
-    List<Booking> findForUser(long userId, boolean owner, String state, LocalDateTime now);
+    List<Booking> findForUser(long userId, boolean owner, String state, LocalDateTime now, int offset, int size);
 
     @Query(value = """
             select b.* from items i

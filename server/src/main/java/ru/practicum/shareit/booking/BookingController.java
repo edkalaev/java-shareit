@@ -41,13 +41,17 @@ public class BookingController {
 
     @GetMapping
     public List<BookingDto> getAllByBooker(@RequestHeader(USER_ID_HEADER) long bookerId,
-                                          @RequestParam(defaultValue = "ALL") BookingState state) {
-        return bookingService.getAllByBooker(bookerId, state);
+                                           @RequestParam(defaultValue = "ALL") BookingState state,
+                                           @RequestParam(defaultValue = "0") int from,
+                                           @RequestParam(defaultValue = "10") int size) {
+        return bookingService.getAllByBooker(bookerId, state, from, size);
     }
 
     @GetMapping("/owner")
     public List<BookingDto> getAllByOwner(@RequestHeader(USER_ID_HEADER) long ownerId,
-                                         @RequestParam(defaultValue = "ALL") BookingState state) {
-        return bookingService.getAllByOwner(ownerId, state);
+                                          @RequestParam(defaultValue = "ALL") BookingState state,
+                                          @RequestParam(defaultValue = "0") int from,
+                                          @RequestParam(defaultValue = "10") int size) {
+        return bookingService.getAllByOwner(ownerId, state, from, size);
     }
 }

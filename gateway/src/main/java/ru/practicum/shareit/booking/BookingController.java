@@ -43,17 +43,17 @@ public class BookingController {
 
     @GetMapping
     public ResponseEntity<Object> getAllByBooker(@RequestHeader(USER_ID_HEADER) long bookerId,
-                                          @RequestParam(defaultValue = "ALL") BookingState state,
-                                               @RequestParam(required = false) @PositiveOrZero Integer from,
-                                               @RequestParam(required = false) @Positive Integer size) {
-        return bookingClient.getAllByBooker(bookerId, state.name());
+                                                 @RequestParam(defaultValue = "ALL") BookingState state,
+                                                 @RequestParam(defaultValue = "0") @PositiveOrZero int from,
+                                                 @RequestParam(defaultValue = "10") @Positive int size) {
+        return bookingClient.getAllByBooker(bookerId, state.name(), from, size);
     }
 
     @GetMapping("/owner")
     public ResponseEntity<Object> getAllByOwner(@RequestHeader(USER_ID_HEADER) long ownerId,
-                                         @RequestParam(defaultValue = "ALL") BookingState state,
-                                               @RequestParam(required = false) @PositiveOrZero Integer from,
-                                               @RequestParam(required = false) @Positive Integer size) {
-        return bookingClient.getAllByOwner(ownerId, state.name());
+                                                @RequestParam(defaultValue = "ALL") BookingState state,
+                                                @RequestParam(defaultValue = "0") @PositiveOrZero int from,
+                                                @RequestParam(defaultValue = "10") @Positive int size) {
+        return bookingClient.getAllByOwner(ownerId, state.name(), from, size);
     }
 }

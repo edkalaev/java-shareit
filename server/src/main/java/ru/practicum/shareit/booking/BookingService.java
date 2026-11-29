@@ -12,7 +12,7 @@ public interface BookingService {
 
     BookingDto getById(long userId, long bookingId);
 
-    List<BookingDto> getAllByBooker(long bookerId, BookingState state);
+    List<BookingDto> getAllByBooker(long bookerId, BookingState state, int from, int size);
 
-    List<BookingDto> getAllByOwner(long ownerId, BookingState state);
+    List<BookingDto> getAllByOwner(long ownerId, BookingState state, int from, int size);
 }

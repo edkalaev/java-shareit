@@ -86,6 +86,19 @@ class RestClientTests {
     }
 
     @Test
+    void passesOffsetAndSizeForBothBookingLists() {
+        server.expect(requestTo(HOST + "/bookings?state=FUTURE&from=3&size=2"))
+                .andExpect(method(HttpMethod.GET)).andExpect(header(HEADER, "7")).andRespond(withSuccess());
+        server.expect(requestTo(HOST + "/bookings/owner?state=WAITING&from=1&size=3"))
+                .andExpect(method(HttpMethod.GET)).andExpect(header(HEADER, "5")).andRespond(withSuccess());
+
+        BookingClient client = new BookingClient(rest);
+        client.getAllByBooker(7, "FUTURE", 3, 2);
+        client.getAllByOwner(5, "WAITING", 1, 3);
+        server.verify();
+    }
+
+    @Test
     void deletePreservesEmptyResponse() {
         server.expect(requestTo(HOST + "/users/42")).andExpect(method(HttpMethod.DELETE))
                 .andExpect(headerDoesNotExist(HEADER)).andRespond(withNoContent());

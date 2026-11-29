@@ -96,19 +96,22 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    public List<BookingDto> getAllByBooker(long bookerId, BookingState state) {
-        return getAll(bookerId, false, state);
+    public List<BookingDto> getAllByBooker(long bookerId, BookingState state, int from, int size) {
+        return getAll(bookerId, false, state, from, size);
     }
 
     @Override
-    public List<BookingDto> getAllByOwner(long ownerId, BookingState state) {
-        return getAll(ownerId, true, state);
+    public List<BookingDto> getAllByOwner(long ownerId, BookingState state, int from, int size) {
+        return getAll(ownerId, true, state, from, size);
     }
 
-    private List<BookingDto> getAll(long userId, boolean owner, BookingState state) {
+    private List<BookingDto> getAll(long userId, boolean owner, BookingState state, int from, int size) {
+        if (from < 0 || size <= 0) {
+            throw new ValidationException("from must be non-negative and size positive");
+        }
         requireUser(userId);
         LocalDateTime now = LocalDateTime.now(clock);
-        return bookingRepository.findForUser(userId, owner, state.name(), now).stream()
+        return bookingRepository.findForUser(userId, owner, state.name(), now, from, size).stream()
                 .map(BookingMapper::toDto)
                 .toList();
     }
