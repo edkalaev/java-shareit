@@ -1,6 +1,9 @@
 package ru.practicum.shareit.booking;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
@@ -13,6 +16,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -27,17 +32,18 @@ class BookingControllerTests {
 
     @Test
     void createForwardsRequestAndResponse() throws Exception {
-        when(client.create(7L, new BookingRequestDto(42L,
-                LocalDateTime.parse("2026-12-01T10:00"),
-                LocalDateTime.parse("2026-12-01T11:00"))))
-                .thenReturn(ResponseEntity.status(201).body(Map.of("id", 42)));
+        LocalDateTime start = LocalDateTime.now().plusDays(1).withNano(0);
+        LocalDateTime end = start.plusHours(1);
+        BookingRequestDto request = new BookingRequestDto(42L, start, end);
+        when(client.create(7L, request)).thenReturn(ResponseEntity.status(201).body(Map.of("id", 42)));
 
         mvc.perform(post("/bookings")
                         .header("X-Sharer-User-Id", 7)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"itemId\":42,\"start\":\"2026-12-01T10:00:00\",\"end\":\"2026-12-01T11:00:00\"}"))
+                        .content("{\"itemId\":42,\"start\":\"%s\",\"end\":\"%s\"}".formatted(start, end)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(42));
+        verify(client).create(7L, request);
     }
 
     @Test
@@ -89,5 +95,53 @@ class BookingControllerTests {
         mvc.perform(get("/bookings"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("Missing required header X-Sharer-User-Id"));
+
+        verifyNoInteractions(client);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"42,-1,2", "42,2,1", "42,2,2", "42,,2", "42,2,", "42,,", ",2,3", "0,2,3"})
+    void rejectsInvalidBookingWithoutCallingClient(Long itemId, Integer startDays, Integer endDays) throws Exception {
+        LocalDateTime now = LocalDateTime.now().withNano(0);
+        String body = "{\"itemId\":%s,\"start\":%s,\"end\":%s}".formatted(
+                itemId, startDays == null ? "null" : "\"" + now.plusDays(startDays) + "\"",
+                endDays == null ? "null" : "\"" + now.plusDays(endDays) + "\"");
+
+        mvc.perform(post("/bookings").header("X-Sharer-User-Id", 7)
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").isString());
+
+        verifyNoInteractions(client);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"/bookings,INVALID", "/bookings/owner,INVALID", "/bookings,waiting"})
+    void rejectsUnknownAndLowerCaseStateWithoutCallingClient(String path, String state) throws Exception {
+        mvc.perform(get(path).param("state", state).header("X-Sharer-User-Id", 7))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Invalid format for state"));
+
+        verifyNoInteractions(client);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"/bookings,from,-1", "/bookings/owner,size,0", "/bookings,size,abc"})
+    void rejectsInvalidPaginationWithoutCallingClient(String path, String parameter, String value) throws Exception {
+        mvc.perform(get(path).param(parameter, value).header("X-Sharer-User-Id", 7))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").isString());
+
+        verifyNoInteractions(client);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/bookings/42", "/bookings/42?approved=abc", "/bookings/abc?approved=true"})
+    void rejectsInvalidApprovalWithoutCallingClient(String path) throws Exception {
+        mvc.perform(patch(path).header("X-Sharer-User-Id", 7))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").isString());
+
+        verifyNoInteractions(client);
     }
 }

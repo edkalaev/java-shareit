@@ -1,5 +1,6 @@
 package ru.practicum.shareit.request;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,7 +21,8 @@ public class ItemRequestController {
     private final ItemRequestClient requestClient;
 
     @PostMapping
-    public ResponseEntity<Object> create(@RequestHeader(USER_ID_HEADER) long userId, @RequestBody ItemRequestCreateDto dto) {
+    public ResponseEntity<Object> create(@RequestHeader(USER_ID_HEADER) long userId,
+                                         @Valid @RequestBody ItemRequestCreateDto dto) {
         return requestClient.create(userId, dto);
     }
 

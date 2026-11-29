@@ -137,6 +137,8 @@ class BookingAndCommentApiTests {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("Owner cannot book their own item"));
         submitBooking(renter.getId(), null, start, end).andExpect(status().isBadRequest());
+        submitBooking(renter.getId(), 0L, start, end).andExpect(status().isBadRequest());
+        assertThat(bookings.count()).isZero();
     }
 
     @ParameterizedTest

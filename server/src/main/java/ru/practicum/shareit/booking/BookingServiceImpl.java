@@ -30,6 +30,12 @@ public class BookingServiceImpl implements BookingService {
     @Override
     @Transactional
     public BookingDto create(long bookerId, BookingRequestDto dto) {
+        if (dto.itemId() == null || dto.itemId() <= 0) {
+            throw new ValidationException("itemId must be a positive identifier");
+        }
+        if (dto.start() == null || dto.end() == null) {
+            throw new ValidationException("Booking start and end are required");
+        }
         User booker = userRepository.findById(bookerId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
         Item item = itemRepository.findForUpdate(dto.itemId())

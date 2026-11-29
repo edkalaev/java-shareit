@@ -1,5 +1,8 @@
 package ru.practicum.shareit.booking;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +25,8 @@ public class BookingController {
     private final BookingClient bookingClient;
 
     @PostMapping
-    public ResponseEntity<Object> create(@RequestHeader(USER_ID_HEADER) long bookerId, @RequestBody BookingRequestDto dto) {
+    public ResponseEntity<Object> create(@RequestHeader(USER_ID_HEADER) long bookerId,
+                                         @Valid @RequestBody BookingRequestDto dto) {
         return bookingClient.create(bookerId, dto);
     }
 
@@ -39,13 +43,17 @@ public class BookingController {
 
     @GetMapping
     public ResponseEntity<Object> getAllByBooker(@RequestHeader(USER_ID_HEADER) long bookerId,
-                                          @RequestParam(defaultValue = "ALL") String state) {
-        return bookingClient.getAllByBooker(bookerId, state);
+                                          @RequestParam(defaultValue = "ALL") BookingState state,
+                                               @RequestParam(required = false) @PositiveOrZero Integer from,
+                                               @RequestParam(required = false) @Positive Integer size) {
+        return bookingClient.getAllByBooker(bookerId, state.name());
     }
 
     @GetMapping("/owner")
     public ResponseEntity<Object> getAllByOwner(@RequestHeader(USER_ID_HEADER) long ownerId,
-                                         @RequestParam(defaultValue = "ALL") String state) {
-        return bookingClient.getAllByOwner(ownerId, state);
+                                         @RequestParam(defaultValue = "ALL") BookingState state,
+                                               @RequestParam(required = false) @PositiveOrZero Integer from,
+                                               @RequestParam(required = false) @Positive Integer size) {
+        return bookingClient.getAllByOwner(ownerId, state.name());
     }
 }
