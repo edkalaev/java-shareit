@@ -49,8 +49,8 @@ class ItemRequestJsonTests {
 
     @Test
     void readsAndWritesOptionalItemRequestId() throws Exception {
-        assertThat(itemJson.parseObject("{\"requestId\":3}").getRequestId()).isEqualTo(3L);
-        assertThat(itemJson.parseObject("{}").getRequestId()).isNull();
+        assertThat(itemJson.parseObject("{\"requestId\":3}").requestId()).isEqualTo(3L);
+        assertThat(itemJson.parseObject("{}").requestId()).isNull();
         assertThat(itemJson.write(new ItemDto(5L, "Drill", "Cordless", true, 3L)))
                 .extractingJsonPathNumberValue("$.requestId").isEqualTo(3);
         assertThat(itemJson.write(new ItemDto(5L, "Drill", "Cordless", true, null)))

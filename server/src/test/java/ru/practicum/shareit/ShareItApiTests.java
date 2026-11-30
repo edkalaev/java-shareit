@@ -46,7 +46,7 @@ class ShareItApiTests {
 
     @AfterEach
     void clearUsersAndItems() {
-        userService.getAll().forEach(user -> userService.delete(user.getId()));
+        userService.getAll().forEach(user -> userService.delete(user.id()));
     }
 
     @Test
@@ -157,9 +157,6 @@ class ShareItApiTests {
                 .andExpect(jsonPath("$.description").value("Power tool"))
                 .andExpect(jsonPath("$.available").value(false))
                 .andExpect(jsonPath("$.requestId").doesNotHaveJsonPath());
-        mvc.perform(patch("/items/{id}", itemId).header(USER_ID_HEADER, ownerId)
-                        .contentType(APPLICATION_JSON).content("{\"name\":\"Changed\",\"description\":\"   \"}"))
-                .andExpect(status().isBadRequest());
         mvc.perform(get("/items/{id}", itemId).header(USER_ID_HEADER, otherId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Drill"))
@@ -234,19 +231,6 @@ class ShareItApiTests {
 
         mvc.perform(get("/items/search").param("text", "camera"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"{}", "{\"name\":\" \",\"description\":\"Description\",\"available\":true}",
-            "{\"name\":\"Tool\",\"description\":\"\",\"available\":true}",
-            "{\"name\":\"Tool\",\"description\":\"\u2003\",\"available\":true}",
-            "{\"name\":\"Tool\",\"description\":\"Description\"}"})
-    void rejectsInvalidItemCreation(String body) throws Exception {
-        long ownerId = createUser("Owner", "owner@example.com");
-
-        mvc.perform(post("/items").header(USER_ID_HEADER, ownerId).contentType(APPLICATION_JSON).content(body))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").isString());
     }
 
     @Test

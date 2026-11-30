@@ -1,11 +1,9 @@
 package ru.practicum.shareit.request;
 
-import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.shareit.exception.NotFoundException;
-import ru.practicum.shareit.exception.ValidationException;
 import ru.practicum.shareit.item.ItemRepository;
 import ru.practicum.shareit.item.model.Item;
 import ru.practicum.shareit.request.dto.ItemAnswerDto;
@@ -28,7 +26,6 @@ public class ItemRequestServiceImpl implements ItemRequestService {
     private final ItemRequestRepository requestRepository;
     private final UserRepository userRepository;
     private final ItemRepository itemRepository;
-    private final Validator validator;
     private final Clock clock;
 
     @Override
@@ -36,9 +33,6 @@ public class ItemRequestServiceImpl implements ItemRequestService {
     public ItemRequestDto create(long userId, ItemRequestCreateDto dto) {
         User requestor = userRepository.findForUpdate(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
-        if (!validator.validate(dto).isEmpty()) {
-            throw new ValidationException("description must not be blank");
-        }
         ItemRequest request = ItemRequestMapper.toModel(dto, requestor, LocalDateTime.now(clock));
         return ItemRequestMapper.toDto(requestRepository.save(request), List.of());
     }

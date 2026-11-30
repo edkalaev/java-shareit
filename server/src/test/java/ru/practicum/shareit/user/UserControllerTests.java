@@ -24,7 +24,7 @@ class UserControllerTests {
 
     @Test
     void createsUserAndMapsConflictTo409() throws Exception {
-        when(users.create(argThat(dto -> "Ann".equals(dto.getName()) && "a@example.org".equals(dto.getEmail()))))
+        when(users.create(argThat(dto -> "Ann".equals(dto.name()) && "a@example.org".equals(dto.email()))))
                 .thenReturn(ann).thenThrow(new ConflictException("Email is already in use"));
         var request = post("/users").contentType(APPLICATION_JSON)
                 .content("{\"name\":\"Ann\",\"email\":\"a@example.org\"}");
@@ -35,7 +35,7 @@ class UserControllerTests {
 
     @Test
     void acceptsNameOnlyPatch() throws Exception {
-        when(users.update(eq(4L), argThat(dto -> "Ann".equals(dto.getName()) && dto.getEmail() == null)))
+        when(users.update(eq(4L), argThat(dto -> "Ann".equals(dto.name()) && dto.email() == null)))
                 .thenReturn(ann);
         mvc.perform(patch("/users/4").contentType(APPLICATION_JSON).content("{\"name\":\"Ann\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.email").value("a@example.org"));

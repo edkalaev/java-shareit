@@ -4,7 +4,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
@@ -80,16 +79,6 @@ class BookingServiceTests {
         item.setAvailable(false);
         when(users.findById(2L)).thenReturn(Optional.of(renter));
         assertThatThrownBy(() -> service.create(2, request)).isInstanceOf(ValidationException.class);
-        verifyNoInteractions(bookings);
-    }
-
-    @ParameterizedTest
-    @CsvSource({"0,2", "-1,1", "1,1", "2,1"})
-    void refusesInvalidInterval(int start, int end) {
-        when(users.findById(2L)).thenReturn(Optional.of(renter));
-        when(items.findForUpdate(3L)).thenReturn(Optional.of(item));
-        var dates = new BookingRequestDto(3L, NOW.plusHours(start), NOW.plusHours(end));
-        assertThatThrownBy(() -> service.create(2, dates)).isInstanceOf(ValidationException.class);
         verifyNoInteractions(bookings);
     }
 

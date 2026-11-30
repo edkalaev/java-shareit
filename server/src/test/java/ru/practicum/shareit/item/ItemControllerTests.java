@@ -28,7 +28,7 @@ class ItemControllerTests {
 
     @Test
     void changesAvailabilityWithoutSupplyingName() throws Exception {
-        when(items.update(eq(2L), eq(5L), argThat(dto -> dto.getName() == null && Boolean.FALSE.equals(dto.getAvailable()))))
+        when(items.update(eq(2L), eq(5L), argThat(dto -> dto.name() == null && Boolean.FALSE.equals(dto.available()))))
                 .thenReturn(new ItemDto(5L, "Saw", "Tool", false, null));
         mvc.perform(patch("/items/5").header(HEADER, 2).contentType(APPLICATION_JSON).content("{\"available\":false}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.available").value(false));

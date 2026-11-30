@@ -114,9 +114,13 @@ class ItemControllerTests {
 
     @ParameterizedTest
     @ValueSource(strings = {
+            "{}",
+            "{\"name\":\" \",\"description\":\"Small\",\"available\":true}",
             "{\"description\":\"Small\",\"available\":false}",
             "{\"name\":\"Saw\",\"available\":false}",
             "{\"name\":\"Saw\",\"description\":\"Small\"}",
+            "{\"name\":\"Saw\",\"description\":\"\",\"available\":true}",
+            "{\"name\":\"Saw\",\"description\":\"\u2003\",\"available\":true}",
             "{\"name\":\"Saw\",\"description\":\"   \",\"available\":true}"
     })
     void rejectsInvalidCreationWithoutCallingClient(String body) throws Exception {

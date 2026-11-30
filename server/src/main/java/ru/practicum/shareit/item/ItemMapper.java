@@ -25,7 +25,7 @@ public final class ItemMapper {
     }
 
     public static Item toModel(ItemDto dto, User owner, ItemRequest request) {
-        return new Item(null, dto.getName(), dto.getDescription(), dto.getAvailable(), owner, request);
+        return new Item(null, dto.name(), dto.description(), dto.available(), owner, request);
     }
 
     private static Long requestId(Item item) {

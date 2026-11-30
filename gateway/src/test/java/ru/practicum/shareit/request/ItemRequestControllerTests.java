@@ -75,7 +75,8 @@ class ItemRequestControllerTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"{}", "{\"description\":\"   \"}"})
+    @ValueSource(strings = {"{}", "{\"description\":null}", "{\"description\":\"\"}", "{\"description\":\"   \"}",
+            "{\"description\":\"\\t\\n\"}", "{\"description\":\"\u2003\"}"})
     void rejectsBlankDescriptionWithoutCallingClient(String body) throws Exception {
         mvc.perform(post("/requests").header("X-Sharer-User-Id", 7)
                         .contentType(MediaType.APPLICATION_JSON).content(body))

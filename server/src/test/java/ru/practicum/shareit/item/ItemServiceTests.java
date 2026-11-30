@@ -1,6 +1,5 @@
 package ru.practicum.shareit.item;
 
-import jakarta.validation.Validator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -47,8 +46,6 @@ class ItemServiceTests {
     private CommentRepository comments;
     @Mock
     private ItemRequestRepository requests;
-    @Mock
-    private Validator validator;
     private ItemService service;
     private final User owner = new User(1L, "Owner", "o@example.org");
     private final User renter = new User(2L, "Renter", "r@example.org");
@@ -56,7 +53,7 @@ class ItemServiceTests {
 
     @BeforeEach
     void setUp() {
-        service = new ItemServiceImpl(users, items, bookings, comments, requests, validator, CLOCK);
+        service = new ItemServiceImpl(users, items, bookings, comments, requests, CLOCK);
     }
 
     @ParameterizedTest
@@ -75,9 +72,9 @@ class ItemServiceTests {
             return item;
         });
         ItemDto result = service.create(1, new ItemDto(99L, "Saw", "Tool", false, requestId));
-        assertThat(result.getId()).isEqualTo(3);
-        assertThat(result.getAvailable()).isFalse();
-        assertThat(result.getRequestId()).isEqualTo(requestId);
+        assertThat(result.id()).isEqualTo(3);
+        assertThat(result.available()).isFalse();
+        assertThat(result.requestId()).isEqualTo(requestId);
         if (!linked) {
             verifyNoInteractions(requests);
         }
@@ -98,9 +95,9 @@ class ItemServiceTests {
         assertThatThrownBy(() -> service.update(2, 3, changes)).isInstanceOf(NotFoundException.class);
         assertThat(saw.getAvailable()).isTrue();
         ItemDto result = service.update(1, 3, changes);
-        assertThat(result.getAvailable()).isFalse();
-        assertThat(result.getName()).isEqualTo("Saw");
-        assertThat(result.getDescription()).isEqualTo("Tool");
+        assertThat(result.available()).isFalse();
+        assertThat(result.name()).isEqualTo("Saw");
+        assertThat(result.description()).isEqualTo("Tool");
     }
 
     @Test
@@ -108,7 +105,7 @@ class ItemServiceTests {
         assertThat(service.search("  ")).isEmpty();
         verifyNoInteractions(items);
         when(items.searchAvailable("sAW")).thenReturn(List.of(saw));
-        assertThat(service.search("sAW")).extracting(ItemDto::getName).containsExactly("Saw");
+        assertThat(service.search("sAW")).extracting(ItemDto::name).containsExactly("Saw");
     }
 
     @Test

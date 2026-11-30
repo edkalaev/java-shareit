@@ -1,18 +1,11 @@
 package ru.practicum.shareit.request;
 
-import jakarta.validation.Validation;
-import jakarta.validation.ValidatorFactory;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.practicum.shareit.exception.NotFoundException;
-import ru.practicum.shareit.exception.ValidationException;
 import ru.practicum.shareit.item.ItemRepository;
 import ru.practicum.shareit.item.model.Item;
 import ru.practicum.shareit.request.dto.ItemAnswerDto;
@@ -36,7 +29,6 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class ItemRequestServiceTests {
     private static final LocalDateTime NOW = LocalDateTime.of(2027, 1, 10, 12, 0);
-    private static final ValidatorFactory VALIDATION = Validation.buildDefaultValidatorFactory();
 
     @Mock
     private ItemRequestRepository requests;
@@ -52,12 +44,7 @@ class ItemRequestServiceTests {
     @BeforeEach
     void setUp() {
         Clock clock = Clock.fixed(NOW.toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
-        service = new ItemRequestServiceImpl(requests, users, items, VALIDATION.getValidator(), clock);
-    }
-
-    @AfterAll
-    static void closeValidatorFactory() {
-        VALIDATION.close();
+        service = new ItemRequestServiceImpl(requests, users, items, clock);
     }
 
     @Test
@@ -75,17 +62,6 @@ class ItemRequestServiceTests {
         assertThat(service.create(1L, new ItemRequestCreateDto("Need a drill")))
                 .isEqualTo(new ItemRequestDto(3L, "Need a drill", NOW, List.of()));
         verifyNoInteractions(items);
-    }
-
-    @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {"  ", "\t\n", "\u2003"})
-    void rejectsBlankDescriptions(String description) {
-        when(users.findForUpdate(1L)).thenReturn(Optional.of(author));
-
-        assertThatThrownBy(() -> service.create(1L, new ItemRequestCreateDto(description)))
-                .isInstanceOf(ValidationException.class).hasMessage("description must not be blank");
-        verifyNoInteractions(requests, items);
     }
 
     @Test

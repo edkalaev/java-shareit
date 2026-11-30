@@ -34,8 +34,8 @@ class UserServiceTests {
         });
         UserDto result = service.create(new UserDto(99L, ann.getName(), ann.getEmail()));
         verify(users).findByEmailIgnoreCase(ann.getEmail());
-        assertThat(result.getId()).isEqualTo(3L);
-        assertThat(result.getEmail()).isEqualTo("Ann@example.org");
+        assertThat(result.id()).isEqualTo(3L);
+        assertThat(result.email()).isEqualTo("Ann@example.org");
     }
 
     @Test
@@ -51,10 +51,10 @@ class UserServiceTests {
     void patchesOnlyProvidedFieldsAndAllowsOwnEmail() {
         when(users.findForUpdate(3L)).thenReturn(Optional.of(ann));
         when(users.findByEmailIgnoreCase("ann@example.org")).thenReturn(Optional.of(ann));
-        assertThat(service.update(3L, new UserDto(null, "Anna", null)).getEmail()).isEqualTo(ann.getEmail());
+        assertThat(service.update(3L, new UserDto(null, "Anna", null)).email()).isEqualTo(ann.getEmail());
         UserDto result = service.update(3L, new UserDto(null, null, "ann@example.org"));
-        assertThat(result.getName()).isEqualTo("Anna");
-        assertThat(result.getEmail()).isEqualTo("ann@example.org");
+        assertThat(result.name()).isEqualTo("Anna");
+        assertThat(result.email()).isEqualTo("ann@example.org");
     }
 
     @Test
@@ -62,8 +62,8 @@ class UserServiceTests {
         when(users.findById(3L)).thenReturn(Optional.of(ann));
         when(users.findAll(Sort.by("id"))).thenReturn(List.of(ann));
         when(users.findForUpdate(3L)).thenReturn(Optional.of(ann));
-        assertThat(service.getById(3L).getEmail()).isEqualTo(ann.getEmail());
-        assertThat(service.getAll()).extracting(UserDto::getId).containsExactly(3L);
+        assertThat(service.getById(3L).email()).isEqualTo(ann.getEmail());
+        assertThat(service.getAll()).extracting(UserDto::id).containsExactly(3L);
         service.delete(3L);
         verify(users).delete(ann);
     }
@@ -71,7 +71,7 @@ class UserServiceTests {
     @Test
     void missingUserCannotBeReadUpdatedOrDeleted() {
         assertThatThrownBy(() -> service.getById(7)).isInstanceOf(NotFoundException.class);
-        assertThatThrownBy(() -> service.update(7, new UserDto())).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> service.update(7, new UserDto(null, null, null))).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> service.delete(7)).isInstanceOf(NotFoundException.class);
         verify(users, never()).delete(any(User.class));
     }

@@ -102,8 +102,8 @@ class ItemRequestControllerTests {
         Long requestId = linked ? 3L : null;
         when(itemService.create(eq(2L), any(ItemDto.class))).thenAnswer(invocation -> {
             ItemDto dto = invocation.getArgument(1);
-            assertThat(dto.getRequestId()).isEqualTo(requestId);
-            return new ItemDto(5L, dto.getName(), dto.getDescription(), dto.getAvailable(), requestId);
+            assertThat(dto.requestId()).isEqualTo(requestId);
+            return new ItemDto(5L, dto.name(), dto.description(), dto.available(), requestId);
         });
 
         String body = linked

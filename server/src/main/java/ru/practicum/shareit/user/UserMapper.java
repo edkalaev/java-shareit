@@ -10,6 +10,6 @@ public final class UserMapper {
     }
 
     public static User toModel(UserDto dto) {
-        return new User(dto.getId(), dto.getName(), dto.getEmail());
+        return new User(dto.id(), dto.name(), dto.email());
     }
 }

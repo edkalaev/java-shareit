@@ -76,7 +76,7 @@ class ItemRequestIntegrationTests {
 
     @AfterEach
     void deleteUsers() {
-        userService.getAll().stream().map(UserDto::getId).forEach(userService::delete);
+        userService.getAll().stream().map(UserDto::id).forEach(userService::delete);
     }
 
     @Test
@@ -90,31 +90,28 @@ class ItemRequestIntegrationTests {
         ItemDto answer = createItem(responder, "Drill", request.id());
         ItemDto selfAnswer = createItem(author, "Hammer drill", request.id());
         ItemDto ordinary = createItem(responder, "Ladder", null);
-        assertThat(answer.getRequestId()).isEqualTo(request.id());
-        assertThat(ordinary.getRequestId()).isNull();
-        assertThat(items.findById(answer.getId()).orElseThrow().getRequest().getId()).isEqualTo(request.id());
-        assertThat(items.findById(ordinary.getId()).orElseThrow().getRequest()).isNull();
+        assertThat(answer.requestId()).isEqualTo(request.id());
+        assertThat(ordinary.requestId()).isNull();
+        assertThat(items.findById(answer.id()).orElseThrow().getRequest().getId()).isEqualTo(request.id());
+        assertThat(items.findById(ordinary.id()).orElseThrow().getRequest()).isNull();
 
-        mvc.perform(patch("/items/{id}", answer.getId()).header(USER_HEADER, responder.getId())
+        mvc.perform(patch("/items/{id}", answer.id()).header(USER_HEADER, responder.getId())
                         .contentType(APPLICATION_JSON).content("{\"name\":\"Cordless drill\",\"requestId\":-1}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.requestId").value(request.id()));
-        mvc.perform(get("/items/{id}", answer.getId()).header(USER_HEADER, author.getId()))
+        mvc.perform(get("/items/{id}", answer.id()).header(USER_HEADER, author.getId()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.requestId").value(request.id()));
         assertThat(requestService.getById(responder.getId(), request.id()).items()).containsExactly(
-                new ItemAnswerDto(answer.getId(), "Cordless drill", responder.getId()),
-                new ItemAnswerDto(selfAnswer.getId(), "Hammer drill", author.getId()));
+                new ItemAnswerDto(answer.id(), "Cordless drill", responder.getId()),
+                new ItemAnswerDto(selfAnswer.id(), "Hammer drill", author.getId()));
     }
 
     @Test
-    void rejectsUnknownRequestAndBlankDescriptionWithoutWritingData() throws Exception {
+    void rejectsUnknownRequestWithoutWritingData() throws Exception {
         assertThatThrownBy(() -> createItem(responder, "Drill", -1L))
                 .isInstanceOf(NotFoundException.class);
         mvc.perform(post("/items").header(USER_HEADER, responder.getId()).contentType(APPLICATION_JSON)
                         .content("{\"name\":\"Drill\",\"description\":\"Cordless\",\"available\":true,\"requestId\":-1}"))
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.error").isString());
-        mvc.perform(post("/requests").header(USER_HEADER, author.getId()).contentType(APPLICATION_JSON)
-                        .content("{\"description\":\"\u2003\"}"))
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").isString());
 
         assertThat(items.count()).isZero();
         assertThat(requests.count()).isZero();
@@ -130,7 +127,7 @@ class ItemRequestIntegrationTests {
 
         List<ItemRequestDto> own = requestService.getOwn(author.getId());
         assertThat(own).extracting(ItemRequestDto::id).containsExactly(sameTime.getId(), last.getId(), first.getId());
-        assertThat(own.get(1).items()).containsExactly(new ItemAnswerDto(answer.getId(), "Drill", responder.getId()));
+        assertThat(own.get(1).items()).containsExactly(new ItemAnswerDto(answer.id(), "Drill", responder.getId()));
         assertThat(own.getFirst().items()).isEmpty();
         assertThat(requestService.getOthers(responder.getId())).isEqualTo(own);
         assertThat(requestService.getOthers(author.getId())).extracting(ItemRequestDto::id)
@@ -148,8 +145,8 @@ class ItemRequestIntegrationTests {
         schema.execute(dataSource);
 
         assertThat(requestService.getById(author.getId(), request.id()).items())
-                .containsExactly(new ItemAnswerDto(answer.getId(), "Drill", responder.getId()));
-        assertThatThrownBy(() -> jdbc.update("update items set request_id = -1 where id = ?", answer.getId()))
+                .containsExactly(new ItemAnswerDto(answer.id(), "Drill", responder.getId()));
+        assertThatThrownBy(() -> jdbc.update("update items set request_id = -1 where id = ?", answer.id()))
                 .isInstanceOf(DataIntegrityViolationException.class);
         assertThatThrownBy(() -> jdbc.update("update requests set requestor_id = -1 where id = ?", request.id()))
                 .isInstanceOf(DataIntegrityViolationException.class);
@@ -166,11 +163,11 @@ class ItemRequestIntegrationTests {
 
         assertThat(requests.findById(request.id())).isEmpty();
         assertThat(requests.findById(remaining.getId())).isPresent();
-        assertThat(items.findById(selfAnswer.getId())).isEmpty();
-        assertThat(items.findById(answer.getId()).orElseThrow().getRequest()).isNull();
+        assertThat(items.findById(selfAnswer.id())).isEmpty();
+        assertThat(items.findById(answer.id()).orElseThrow().getRequest()).isNull();
         mvc.perform(get("/requests/{id}", request.id()).header(USER_HEADER, responder.getId()))
                 .andExpect(status().isNotFound());
-        mvc.perform(get("/items/{id}", answer.getId()).header(USER_HEADER, responder.getId()))
+        mvc.perform(get("/items/{id}", answer.id()).header(USER_HEADER, responder.getId()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.requestId").doesNotHaveJsonPath());
     }
 

@@ -118,7 +118,7 @@ class BookingControllerTests {
     }
 
     @ParameterizedTest
-    @CsvSource({"42,-1,2", "42,2,1", "42,2,2", "42,,2", "42,2,", "42,,", ",2,3", "0,2,3"})
+    @CsvSource({"42,-1,2", "42,0,2", "42,2,1", "42,2,2", "42,,2", "42,2,", "42,,", ",2,3", "0,2,3", "-1,2,3"})
     void rejectsInvalidBookingWithoutCallingClient(Long itemId, Integer startDays, Integer endDays) throws Exception {
         LocalDateTime now = LocalDateTime.now(CLOCK).withNano(0);
         String body = "{\"itemId\":%s,\"start\":%s,\"end\":%s}".formatted(

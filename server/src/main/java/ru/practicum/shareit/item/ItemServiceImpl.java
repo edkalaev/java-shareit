@@ -1,7 +1,5 @@
 package ru.practicum.shareit.item;
 
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,7 +20,6 @@ import ru.practicum.shareit.request.ItemRequest;
 import ru.practicum.shareit.request.ItemRequestRepository;
 import ru.practicum.shareit.user.User;
 import ru.practicum.shareit.user.UserRepository;
-import ru.practicum.shareit.validation.OnUpdate;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -31,7 +28,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -42,7 +38,6 @@ public class ItemServiceImpl implements ItemService {
     private final BookingRepository bookingRepository;
     private final CommentRepository commentRepository;
     private final ItemRequestRepository requestRepository;
-    private final Validator validator;
     private final Clock clock;
 
     @Override
@@ -50,10 +45,9 @@ public class ItemServiceImpl implements ItemService {
     public ItemDto create(long ownerId, ItemDto dto) {
         User owner = userRepository.findForUpdate(ownerId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
-        validate(dto);
         ItemRequest request = null;
-        if (dto.getRequestId() != null) {
-            request = requestRepository.findById(dto.getRequestId())
+        if (dto.requestId() != null) {
+            request = requestRepository.findById(dto.requestId())
                     .orElseThrow(() -> new NotFoundException("Item request not found"));
         }
         Item item = ItemMapper.toModel(dto, owner, request);
@@ -69,10 +63,9 @@ public class ItemServiceImpl implements ItemService {
             throw new NotFoundException("Item not found");
         }
 
-        validate(dto, OnUpdate.class);
-        current.setName(Objects.requireNonNullElse(dto.getName(), current.getName()));
-        current.setDescription(Objects.requireNonNullElse(dto.getDescription(), current.getDescription()));
-        current.setAvailable(Objects.requireNonNullElse(dto.getAvailable(), current.getAvailable()));
+        current.setName(Objects.requireNonNullElse(dto.name(), current.getName()));
+        current.setDescription(Objects.requireNonNullElse(dto.description(), current.getDescription()));
+        current.setAvailable(Objects.requireNonNullElse(dto.available(), current.getAvailable()));
         return ItemMapper.toDto(current);
     }
 
@@ -149,13 +142,5 @@ public class ItemServiceImpl implements ItemService {
     private Item findItem(long itemId) {
         return itemRepository.findById(itemId)
                 .orElseThrow(() -> new NotFoundException("Item not found"));
-    }
-
-    private void validate(ItemDto dto, Class<?>... groups) {
-        Set<ConstraintViolation<ItemDto>> violations = validator.validate(dto, groups);
-        if (!violations.isEmpty()) {
-            ConstraintViolation<ItemDto> violation = violations.iterator().next();
-            throw new ValidationException(violation.getPropertyPath() + " " + violation.getMessage());
-        }
     }
 }

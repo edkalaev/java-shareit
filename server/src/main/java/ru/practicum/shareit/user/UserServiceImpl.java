@@ -28,12 +28,12 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserDto update(long userId, UserDto dto) {
         User user = findUserForUpdate(userId);
-        if (dto.getEmail() != null) {
-            checkEmailAvailable(dto.getEmail(), userId);
-            user.setEmail(dto.getEmail());
+        if (dto.email() != null) {
+            checkEmailAvailable(dto.email(), userId);
+            user.setEmail(dto.email());
         }
-        if (dto.getName() != null) {
-            user.setName(dto.getName());
+        if (dto.name() != null) {
+            user.setName(dto.name());
         }
         return UserMapper.toDto(user);
     }

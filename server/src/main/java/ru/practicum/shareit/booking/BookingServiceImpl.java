@@ -30,12 +30,6 @@ public class BookingServiceImpl implements BookingService {
     @Override
     @Transactional
     public BookingDto create(long bookerId, BookingRequestDto dto) {
-        if (dto.itemId() == null || dto.itemId() <= 0) {
-            throw new ValidationException("itemId must be a positive identifier");
-        }
-        if (dto.start() == null || dto.end() == null) {
-            throw new ValidationException("Booking start and end are required");
-        }
         User booker = userRepository.findById(bookerId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
         Item item = itemRepository.findForUpdate(dto.itemId())
@@ -45,10 +39,6 @@ public class BookingServiceImpl implements BookingService {
         }
         if (!item.getAvailable()) {
             throw new ValidationException("Item is unavailable");
-        }
-        LocalDateTime now = LocalDateTime.now(clock);
-        if (!dto.start().isAfter(now) || !dto.end().isAfter(dto.start())) {
-            throw new ValidationException("Booking must start in the future and end after it starts");
         }
 
         Booking booking = BookingMapper.toModel(dto, item, booker, BookingStatus.WAITING);
