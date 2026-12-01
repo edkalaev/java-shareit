@@ -163,7 +163,7 @@ class ItemControllerTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"{}", "{\"text\":\"   \"}"})
+    @ValueSource(strings = {"{}", "{\"text\":\"\"}", "{\"text\":\"   \"}", "{\"text\":\"\u2003\"}"})
     void rejectsBlankCommentWithoutCallingClient(String body) throws Exception {
         mvc.perform(post("/items/42/comment").header("X-Sharer-User-Id", 7)
                         .contentType(MediaType.APPLICATION_JSON).content(body))

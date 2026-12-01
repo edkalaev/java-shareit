@@ -89,8 +89,11 @@ class UserControllerTests {
 
     @ParameterizedTest
     @ValueSource(strings = {
+            "{}",
             "{\"name\":\"Ann\",\"email\":\"not-an-email\"}",
+            "{\"name\":\"Ann\",\"email\":\"\"}",
             "{\"name\":\"  \",\"email\":\"a@b.c\"}",
+            "{\"name\":\"\u2003\",\"email\":\"a@b.c\"}",
             "{\"email\":\"a@b.c\"}",
             "{\"name\":\"Ann\"}",
             "{"
@@ -104,7 +107,8 @@ class UserControllerTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"{\"name\":\"  \"}", "{\"email\":\"invalid\"}", "{\"email\":\"\"}"})
+    @ValueSource(strings = {"{\"name\":\"  \"}", "{\"name\":\" \",\"email\":\"new@example.com\"}",
+            "{\"email\":\"invalid\"}", "{\"email\":\"\"}"})
     void rejectsInvalidPatchWithoutCallingClient(String body) throws Exception {
         mvc.perform(patch("/users/42").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest())

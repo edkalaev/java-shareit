@@ -1,6 +1,5 @@
 package ru.practicum.shareit.item;
 
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -50,7 +49,7 @@ public class ItemController {
 
     @PostMapping("/{itemId}/comment")
     public CommentDto addComment(@RequestHeader(USER_ID_HEADER) long authorId, @PathVariable long itemId,
-                                 @Valid @RequestBody CommentRequestDto dto) {
+                                 @RequestBody CommentRequestDto dto) {
         return itemService.addComment(authorId, itemId, dto);
     }
 

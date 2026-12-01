@@ -3,8 +3,6 @@ package ru.practicum.shareit;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -74,18 +72,8 @@ class ShareItApiTests {
         assertThat(createUser("Third", "third@example.com")).isGreaterThan(otherId);
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"{}", "{\"name\":\" \",\"email\":\"ok@example.com\"}",
-            "{\"name\":\"\u2003\",\"email\":\"ok@example.com\"}",
-            "{\"name\":\"Name\",\"email\":\"invalid\"}", "{\"name\":\"Name\",\"email\":\"\"}"})
-    void rejectsInvalidUserCreation(String body) throws Exception {
-        mvc.perform(post("/users").contentType(APPLICATION_JSON).content(body))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").isString());
-    }
-
     @Test
-    void leavesUserUnchangedWhenPatchIsInvalidOrEmailIsTaken() throws Exception {
+    void leavesUserUnchangedWhenEmailIsTaken() throws Exception {
         long userId = createUser("First", "first@example.com");
         createUser("Second", "second@example.com");
 
@@ -93,12 +81,6 @@ class ShareItApiTests {
                         .content("{\"name\":\"Changed\",\"email\":\"SECOND@example.com\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error").isString());
-        mvc.perform(patch("/users/{id}", userId).contentType(APPLICATION_JSON)
-                        .content("{\"name\":\" \",\"email\":\"new@example.com\"}"))
-                .andExpect(status().isBadRequest());
-        mvc.perform(patch("/users/{id}", userId).contentType(APPLICATION_JSON)
-                        .content("{\"email\":\"\"}"))
-                .andExpect(status().isBadRequest());
         mvc.perform(get("/users/{id}", userId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("First"))
